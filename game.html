@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sliding Puzzle Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #282c34;
+            color: #ffffff;
+        }
+        #instructions {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #puzzle {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            gap: 5px;
+        }
+        .tile {
+            width: 100px;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            border: 1px solid #cccccc;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        .tile:nth-child(1) { background-color: #FF5733; color: white; }
+        .tile:nth-child(2) { background-color: #FFBD33; color: white; }
+        .tile:nth-child(3) { background-color: #DBFF33; color: white; }
+        .tile:nth-child(4) { background-color: #75FF33; color: white; }
+        .tile:nth-child(5) { background-color: #33FF57; color: white; }
+        .tile:nth-child(6) { background-color: #33FFBD; color: white; }
+        .tile:nth-child(7) { background-color: #33DBFF; color: white; }
+        .tile:nth-child(8) { background-color: #3375FF; color: white; }
+        .tile:nth-child(9) { background-color: #FF33DB; color: white; }
+        .empty {
+            background-color: #282c34;
+            border: 1px solid #282c34;
+            cursor: default;
+        }
+        .tile:hover:not(.empty) {
+            background-color: #ffff99;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="instructions">
+        <h1>Sliding Puzzle Game</h1>
+        <p>Arrange the tiles in ascending order (1-8) by sliding them into the empty space.</p>
+        <ul>
+            <li>Click on a tile adjacent to the empty space to slide it.</li>
+            <li>Continue sliding tiles until you arrange the numbers in order.</li>
+        </ul>
+    </div>
+    <div id="puzzle"></div>
+
+    <script>
+        const puzzleContainer = document.getElementById('puzzle');
+        const size = 3;
+        let tiles = [];
+        let emptyTileIndex = size * size - 1;
+
+        function initPuzzle() {
+            tiles = [...Array(size * size).keys()].map(n => n + 1);
+            tiles[emptyTileIndex] = 0; // Set the last tile as empty
+            shuffleTiles();
+            renderPuzzle();
+        }
+
+        function shuffleTiles() {
+            // Shuffle the tiles except the last one
+            for (let i = tiles.length - 2; i > 0; i--) {
+                const j = Math.floor(Math.random() * i);
+                [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+            }
+        }
+
+        function renderPuzzle() {
+            puzzleContainer.innerHTML = '';
+            tiles.forEach((tile, index) => {
+                const tileElement = document.createElement('div');
+                tileElement.classList.add('tile');
+                if (tile === 0) {
+                    tileElement.classList.add('empty');
+                } else {
+                    tileElement.textContent = tile;
+                    tileElement.addEventListener('click', () => moveTile(index));
+                }
+                puzzleContainer.appendChild(tileElement);
+            });
+        }
+
+        function moveTile(index) {
+            const emptyRow = Math.floor(emptyTileIndex / size);
+            const emptyCol = emptyTileIndex % size;
+            const tileRow = Math.floor(index / size);
+            const tileCol = index % size;
+
+            // Check if the tile is adjacent to the empty space
+            if ((Math.abs(emptyRow - tileRow) === 1 && emptyCol === tileCol) ||
+                (Math.abs(emptyCol - tileCol) === 1 && emptyRow === tileRow)) {
+                [tiles[emptyTileIndex], tiles[index]] = [tiles[index], tiles[emptyTileIndex]];
+                emptyTileIndex = index;
+                renderPuzzle();
+            }
+        }
+
+        initPuzzle();
+    </script>
+</body>
+</html>
